@@ -87,7 +87,9 @@ module voix_d038 (
   wire [7:0]  m_bif   = pour_suivant_n ? bif_n : bif;
   wire        m_fpar  = pour_suivant_n ? fpar_n : fpar;
   wire        m_par   = ((m_bif >= m_dec) ? m_fpar : !m_fpar) ^ cs_n[1];
-  wire [47:0] m_r     = m_par ? enr[95:48] : enr[47:0];
+
+  reg  [47:0] m_r;
+  always @(posedge clk) m_r <= m_par ? enr[95:48] : enr[47:0];
   wire        m_v     = lect_ok;
   wire [15:0] y_f16   = secours ? e_f16 : m_v ? m_r[15:0] : 16'd0;
   wire [7:0]  y_att   = secours ? e_att : m_v ? m_r[23:16] : 8'd255;

@@ -59,8 +59,17 @@ module lecteur_psram (
 
   reg [383:0] ent;
   reg [47:0]  oh;
-  wire [8:0] pos_lu = {2'b0, k_lu[1:0], 5'b0} + {1'b0, k_lu[1:0], 6'b0};
-  assign enr = ent[pos_lu +: 96];
+
+  reg [95:0] enr_m;
+  always @(*) begin
+    case (k_lu[1:0])
+      2'd0: enr_m = ent[95:0];
+      2'd1: enr_m = ent[191:96];
+      2'd2: enr_m = ent[287:192];
+      default: enr_m = ent[383:288];
+    endcase
+  end
+  assign enr = enr_m;
 
   localparam T_SPI8 = 2'd0, T_LEC = 2'd1, T_ECR = 2'd2, T_QCMD = 2'd3;
   localparam R_GROUPE = 2'd0, R_CPLEC = 2'd1, R_CPECR = 2'd2, R_SPI = 2'd3;
