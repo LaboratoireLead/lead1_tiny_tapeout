@@ -1,0 +1,62 @@
+# Tiny Tapeout project information
+project:
+  title:        "Synthétiseur additif"      # Project title
+  author:       "LEAD"      # Your name
+  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description:  "Synthétiseur audio additif"      # One line description of what your project does
+  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
+  clock_hz:     49152000       # Clock frequency in Hz (or 0 if not applicable)
+
+  # How many tiles your design occupies? A single tile is about 340x160 uM.
+  tiles: "3x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_laboratoirelead_synth"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  source_files:
+    - "project.v"
+    - "i2s_tx.v"
+    - "voix_d038.v"
+    - "voix_tables.v"
+    - "multiplieur.v"
+    - "spi_esclave.v"
+    - "lecteur_psram.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+pinout:
+  # Inputs
+  ui[0]: "SPI_CS"
+  ui[1]: "SPI_SCK"
+  ui[2]: "SPI_MOSI"
+  ui[3]: ""
+  ui[4]: "ENABLE"
+  ui[5]: "TEST"
+  ui[6]: ""
+  ui[7]: ""
+
+  # Outputs
+  uo[0]: "I2S_MCLK"
+  uo[1]: "I2S_LRCLK"
+  uo[2]: "I2S_BCLK"
+  uo[3]: "I2S_SD"
+  uo[4]: "SYNC"
+  uo[5]: "READY"
+  uo[6]: ""
+  uo[7]: ""
+
+  # Bidirectional pins
+  uio[0]: "QSPI_CS0"
+  uio[1]: "QSPI_SD0"
+  uio[2]: "QSPI_SD1"
+  uio[3]: "QSPI_SCK"
+  uio[4]: "QSPI_SD2"
+  uio[5]: "QSPI_SD3"
+  uio[6]: "QSPI_CS1"
+  uio[7]: "QSPI_CS2"
+
+# Do not change!
+yaml_version: 6
