@@ -57,8 +57,10 @@ module lecteur_psram (
   function [11:0] fois12(input [6:0] k);  fois12 = ({5'd0, k} << 3) + ({5'd0, k} << 2);  endfunction
   function [11:0] fois6(input [6:0] k);   fois6  = ({5'd0, k} << 2) + ({5'd0, k} << 1);  endfunction
 
-  reg [95:0] ent [0:3];
-  assign enr = ent[k_lu[1:0]];
+  reg [383:0] ent;
+  reg [47:0]  oh;
+  wire [8:0] pos_lu = {2'b0, k_lu[1:0], 5'b0} + {1'b0, k_lu[1:0], 6'b0};
+  assign enr = ent[pos_lu +: 96];
 
   localparam T_SPI8 = 2'd0, T_LEC = 2'd1, T_ECR = 2'd2, T_QCMD = 2'd3;
   localparam R_GROUPE = 2'd0, R_CPLEC = 2'd1, R_CPECR = 2'd2, R_SPI = 2'd3;
@@ -71,7 +73,8 @@ module lecteur_psram (
   reg [1:0]  delai;
   reg [7:0]  cap_m;
   reg [3:0]  nib_hi;
-  reg [1:0]  r_e;  reg [3:0] r_jb;
+  reg [3:0]  r_jb;
+  integer    i_oh;
   reg [47:0] cp_d;
 
   wire [7:0] nsck   = (ph_type == T_SPI8) ? 8'd8 : (ph_type == T_QCMD) ? 8'd2
@@ -174,7 +177,7 @@ module lecteur_psram (
       cp_etat <= 2'd0;  cp_passe <= 1'b0;  kp <= 7'd0;  sp_pend <= 1'b0;
 
       ph_c <= 9'd0;  ph_type <= T_SPI8;  ph_role <= R_GROUPE;  ph_adr <= 12'd0;  ph_nb <= 7'd0;
-      ph_cmd8 <= 8'd0;  cap_m <= 8'd0;  nib_hi <= 4'd0;  r_e <= 2'd0;  r_jb <= 4'd0;
+      ph_cmd8 <= 8'd0;  cap_m <= 8'd0;  nib_hi <= 4'd0;  r_jb <= 4'd0;  oh <= 48'd1;
       cp_k <= 7'd0;  cp_par <= 1'b0;  cp_d <= 48'd0;  sp_cmd <= 2'd0;  sp_k <= 7'd0;  sp_sub <= 2'd0;  sp_par <= 1'b0;
     end else begin
 
@@ -212,8 +215,8 @@ module lecteur_psram (
         cs_n <= 1'b0;  {sck, sd_oe, sd_o} <= s0;
         if (d_role == R_GROUPE && d_type == T_LEC && pret) begin
           j_cur <= gj;  gj <= (gj == 5'd21) ? 5'd0 : gj + 5'd1;  creneau_libre <= 1'b0;
-          r_e <= (gj == 5'd21) ? 2'd2 : {gj[0], 1'b0};
           r_jb <= 4'd0;
+          oh <= (gj == 5'd21 || gj[0]) ? (48'd1 << 24) : 48'd1;
           if (gj == 5'd0) g0_vu <= 1'b1;
         end else if (pret) begin
           creneau_libre <= 1'b0;  r_jb <= 4'd0;
@@ -244,9 +247,9 @@ module lecteur_psram (
         cap_m <= cap_m + 8'd1;
         if (!cap_m[0]) nib_hi <= sd_r;
         else if (ph_role == R_GROUPE) begin
-          ent[r_e][{r_jb, 3'b0} +: 8] <= octet_lu;
-          if (r_jb == 4'd11) begin r_jb <= 4'd0;  r_e <= r_e + 2'd1; end
-          else r_jb <= r_jb + 4'd1;
+          for (i_oh = 0; i_oh < 48; i_oh = i_oh + 1)
+            if (oh[i_oh]) ent[i_oh * 8 +: 8] <= octet_lu;
+          oh <= {oh[46:0], oh[47]};
         end else begin
           cp_d[{r_jb[2:0], 3'b0} +: 8] <= octet_lu;
           r_jb <= r_jb + 4'd1;
