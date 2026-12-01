@@ -17,7 +17,7 @@ module tt_um_laboratoirelead_synth (
   wire rz = !rs[1];
   reg [1:0] sync_sonde, sync_sec;
   always @(posedge clk) begin
-    if (!rst_n) begin
+    if (rz) begin
       sync_sonde <= 2'b00;  sync_sec <= 2'b00;
     end else begin
       sync_sonde <= {sync_sonde[0], ui_in[4]};
@@ -65,7 +65,7 @@ module tt_um_laboratoirelead_synth (
 
   i2s_tx #(.DIV_BCLK(16)) u_i2s (
       .clk   (clk),
-      .rst_n (rst_n),
+      .rst_n (!rz),
       .gauche(gauche),
       .droite(droite),
       .pas   (pas),
