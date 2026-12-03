@@ -43,9 +43,9 @@ pinout:
   uo[1]: "I2S_LRCLK"
   uo[2]: "I2S_BCLK"
   uo[3]: "I2S_SD"
-  uo[4]: "SYNC"
-  uo[5]: "READY"
-  uo[6]: ""
+  uo[4]: ""
+  uo[5]: "SYNC"
+  uo[6]: "READY"
   uo[7]: ""
 
   # Bidirectional pins

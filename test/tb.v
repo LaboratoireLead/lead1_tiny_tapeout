@@ -59,7 +59,7 @@ module tb ();
   wire ram_sck  = uio_oe[3] ? uio_out[3] : 1'b0;
   psram_modele psram (.cs_n(ram_cs_n), .sck(ram_sck), .sd(bus_sd), .q(q_m), .q_oe(q_m_oe));
   assign uio_in = {uio_out[7] & uio_oe[7], 1'b1, bus_sd[3], bus_sd[2], ram_sck, bus_sd[1], bus_sd[0], 1'b1};
-  wire trame_imp  = uo_out[4];
-  wire psram_prete = uo_out[5];
+  wire trame_imp  = uo_out[5];
+  wire psram_prete = uo_out[6];
 
 endmodule

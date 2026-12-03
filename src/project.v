@@ -75,9 +75,10 @@ module tt_um_laboratoirelead_synth (
       .mclk  (mclk)
   );
 
-  assign uo_out  = {2'b00, pret, imp_frame, sd, bclk, lrclk, mclk};
+  assign uo_out  = {1'b0, pret, imp_frame, 1'b0, sd, bclk, lrclk, mclk};
   assign uio_out = {1'b1, cs_ram, sd_o[3], sd_o[2], sck, sd_o[1], sd_o[0], 1'b1};
-  assign uio_oe  = {1'b1, 1'b1, sd_oe[3], sd_oe[2], 1'b1, sd_oe[1], sd_oe[0], 1'b1};
+
+  assign uio_oe  = rz ? 8'h00 : {1'b1, 1'b1, sd_oe[3], sd_oe[2], 1'b1, sd_oe[1], sd_oe[0], 1'b1};
 
   wire _inutilise = &{ena, ui_in[7:6], ui_in[3], uio_in[7:6], uio_in[3], uio_in[0], 1'b0};
 
